@@ -1,0 +1,14 @@
+
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Entwicklungsumgebungen (IDE)
+.idea/
+.vscode/
+.vs/
+*.suo
+*.user
+
