@@ -72,3 +72,22 @@ Serverzertifikat vertrauen (nur lokale Testumgebung)
 ```
 
 **Jetzt Verbinden.** 
+
+Nach erfolgreicher Verbindung erscheint links der Objekt-Explorer mit den Datenbanken und weiteren Serverobjekten.
+
+1. Rechtsklick auf den Server → Eigenschaften → Sicherheit
+2. Serverauthentifizierung: SQL Server- und Windows-Authentifizierungsmodus
+
+## sa user passwort setzen
+
+Dies wird auch über den SQL Server Management Studio (SSMS) gemacht.
+
+Zum Einstellen, auch wieder eine Verbindung mit dem   Windows-Administrator-Konto herstellen.
+
+- Server → Sicherheit → Anmeldungen
+- Rechtsklick auf sa
+- Eigenschaften
+- Unter Allgemein ein Passwort setzen.
+- Unter Status:
+  - Berechtigung zur Verbindung mit Datenbankmodul: Erteilen (Grant)
+  - Anmeldename: Aktiviert (Enabled)
