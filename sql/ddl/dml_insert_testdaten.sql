@@ -20,7 +20,7 @@ GO
    - 30 Medikamente
    - 120 Medikamentenverordnungen
    - 20 Diagnosen
-   - Behandlungsdiagnosen
+   - 160 Behandlungsdiagnosen
    ============================================================ */
 
 
