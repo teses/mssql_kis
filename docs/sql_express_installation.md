@@ -21,3 +21,26 @@ Installationsfenster kann geschlossen werden
 ```powershell
 PS> Get-Service | Where-Object {$_.Name -like "*SQL*"}
 ```
+
+## Nach der installation TCP/IP aktivieren
+
+Für den lokalen Zugriff über Shared Memory ist TCP/IP nicht zwingend erforderlich. Für Verbindungen aus anderen Anwendungen oder von anderen Rechnern ist die Aktivierung jedoch sinnvoll.
+
+SQL Server Configuration Manager öffnen
+
+```
+SQL Server-Netzwerkkonfiguration
+  └── Protokolle für SQLEXPRESS
+       └── TCP/IP
+```
+
+- aktivieren
+- Port setzen unter Eigenschaften -> IP Addresses -> IPALL
+  - dynamische TCP-Ports leeren
+  - TCP-Port auf 1433 setzen
+
+Serverdienst neu starten
+
+```powershell
+Restart-Service -Name 'MSSQL$SQLEXPRESS'
+```
