@@ -93,4 +93,4 @@ Zum Einstellen, auch wieder eine Verbindung mit dem   Windows-Administrator-Kont
   - Anmeldename: Aktiviert (Enabled)
 
 
-## Server Neu starten
+## Serverdienst Neu starten
