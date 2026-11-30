@@ -44,3 +44,16 @@ Serverdienst neu starten
 ```powershell
 Restart-Service -Name 'MSSQL$SQLEXPRESS'
 ```
+
+## Falls die Firewall blockt
+
+Port freigeben
+
+```powershell
+PS> New-NetFirewallRule `
+  -DisplayName "SQL Server TCP 1433" `
+  -Direction Inbound `
+  -Protocol TCP `
+  -LocalPort 1433 `
+  -Action Allow
+```
