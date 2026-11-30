@@ -57,3 +57,18 @@ PS> New-NetFirewallRule `
   -LocalPort 1433 `
   -Action Allow
 ```
+
+## Authentifizierung auf mixed mode stellen
+
+Dies wird über den SQL Server Management Studio (SSMS) gemacht.
+
+### Erste Verbindung mit SQL Server Express
+
+```
+Servername: localhost\SQLEXPRESS
+Authentifizierung: Windows-Authentifizierung
+Verschlüsselung: Obligatorisch (Mandatory)
+Serverzertifikat vertrauen (nur lokale Testumgebung)
+```
+
+**Jetzt Verbinden.** 
