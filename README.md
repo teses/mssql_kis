@@ -6,3 +6,4 @@
 - Installation SQL Server Management Studio (SSMS)
   - Mixed Mode Einstellen 
   - sa user einstellen
+- Testdatenbank importieren
