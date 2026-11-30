@@ -16,3 +16,8 @@ Media Folder: C:\SQL2025\Express_DEU
 ```
 Installationsfenster kann geschlossen werden
 
+### Prüfen, ob SQL Server läuft
+
+```powershell
+PS> Get-Service | Where-Object {$_.Name -like "*SQL*"}
+```
