@@ -1,6 +1,6 @@
 USE KrankenhausDB;
 GO
-
+ 
 /* ============================================================
    SQL-Übungsaufgaben: Tabellen kennenlernen: SELECT und ORDER BY
 
