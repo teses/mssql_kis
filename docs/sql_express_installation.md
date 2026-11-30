@@ -91,3 +91,6 @@ Zum Einstellen, auch wieder eine Verbindung mit dem   Windows-Administrator-Kont
 - Unter Status:
   - Berechtigung zur Verbindung mit Datenbankmodul: Erteilen (Grant)
   - Anmeldename: Aktiviert (Enabled)
+
+
+## Server Neu starten
