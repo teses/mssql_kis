@@ -4,7 +4,6 @@ GO
 /* ============================================================
    WHERE: Aufgaben zum Filtern in MS SQL Server
 
-   Zehn Aufgaben passend zu dql_where_beispiele.sql.
    Schreibe deine Abfrage jeweils unter die passende Aufgabe.
    Alle Aufgaben verwenden genau eine Tabelle; JOINs sind nicht nötig.
    Verwende nur lesende SELECT-Abfragen.
