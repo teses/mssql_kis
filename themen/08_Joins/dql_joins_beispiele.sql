@@ -164,3 +164,28 @@ FROM dbo.Patienten AS p
 RIGHT JOIN dbo.Zimmer AS z ON p.ZimmerID = z.ZimmerID
 WHERE p.ZimmerID IS NULL
 ORDER BY p.PatientID ASC 
+
+
+-- Termine eines Arztes mit Patientendaten, Zimmer und Versicherung
+SELECT 
+	Aerzte.ArztID,
+	Aerzte.Vorname AS ArztVorname,
+	Aerzte.Nachname AS ArztNachname,
+	Termine.TerminID,
+	Termine.PatientID, 
+	Termine.TerminDatum,
+	Termine.Status AS TerminStatus,
+	Patienten.PatientID,
+	Patienten.Vorname AS PatientVorname,
+	Patienten.Nachname AS PatientNachname,
+	Patienten.ZimmerID,
+	Zimmer.*,
+	Versicherungen.* 
+FROM Aerzte 
+INNER JOIN Termine ON Aerzte.ArztID = Termine.ArztID 
+INNER JOIN Patienten ON Termine.PatientID = Patienten.PatientID
+LEFT JOIN Zimmer ON Patienten.ZimmerID = Zimmer.ZimmerID
+INNER JOIN Versicherungen ON Patienten.VersicherungID = Versicherungen.VersicherungID
+WHERE 
+	Status = 'geplant'
+	AND Aerzte.ArztID = 2
