@@ -228,3 +228,6 @@ FROM UmsatzDemo
 ORDER BY Datum;
 ```
 
+### Tool
+
+[Windows Function Tool](https://fachinformatiker-tools.de/window-functions.html)
