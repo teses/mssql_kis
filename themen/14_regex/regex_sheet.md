@@ -5,7 +5,7 @@
 |---|---|---|---|
 | `^` | Anfang der Zeichenkette | `^Peter` | Peter Müller |
 | `$` | Ende der Zeichenkette | `Meier$` | Anna Meier |
-| `.` | Beliebiges Zeichen außer Zeilenumbruch | `A.C` | ABC, A1C |
+| `.` | Ein Beliebiges Zeichen außer Zeilenumbruch | `A.C` | ABC, A1C |
 | `\d` | Eine Ziffer | `\d\d` | 42 |
 | `\D` | Ein Zeichen, das keine Ziffer ist | `\D+` | ABC |
 | `\w` | ASCII-Buchstabe, Ziffer oder Unterstrich | `\w+` | User_123 |
