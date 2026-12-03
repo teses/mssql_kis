@@ -111,6 +111,22 @@ CREATE TABLE dbo.Mitarbeiter (
 );
 ```
 
+### Als CONSTRAINT
+
+```SQL
+CREATE TABLE dbo.Mitarbeiter (
+    MitarbeiterID INT IDENTITY(1,1) PRIMARY KEY,
+    Personalnummer VARCHAR(20) NOT NULL,
+    Vorname NVARCHAR(50) NOT NULL,
+    Nachname NVARCHAR(50) NOT NULL,
+    Email NVARCHAR(255) NOT NULL UNIQUE
+
+    CONSTRAINT UQ_Rechnungspositionen_Rechnung_Position
+            UNIQUE (RechnungID, Positionsnummer),
+);
+```
+
+
 ## CHECK – Werte überprüfen
 
 Mit einem CHECK-Constraint können erlaubte Werte und Wertebereiche definiert werden.
@@ -146,7 +162,7 @@ CREATE TABLE dbo.Termine (
 );
 ```
 
-## Mehrere Spalten überprüfen
+### Mehrere Spalten überprüfen
 
 ```SQL
 CREATE TABLE dbo.Aufenthalte (
