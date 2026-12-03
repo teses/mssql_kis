@@ -121,7 +121,6 @@ GO
 -- Beispiel 6: Einen Fremdschlüssel nachträglich hinzufügen.
 -- Jede belegte StationID muss in der Stationstabelle vorhanden sein.
 -- Dort ist StationID ein Primärschlüssel; NULL bleibt bei Patienten erlaubt.
--- WITH CHECK prüft auch bereits gespeicherte Zuordnungen.
 ALTER TABLE dbo.AlterDemo_Patienten WITH CHECK
 ADD CONSTRAINT FK_AlterDemo_Patienten_Stationen
     FOREIGN KEY (StationID)
