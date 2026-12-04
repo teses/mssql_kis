@@ -2,7 +2,7 @@
 # MSSQL
 
 - Testdatenbank zum lernen von MSSQL
-- Die TEstdatenbank ist eine Krankenhaus Datenbank
+- Die Testdatenbank ist eine Krankenhaus Datenbank
 - Alle Daten sind fiktiv und generiert
 
 ## Themenübersicht
