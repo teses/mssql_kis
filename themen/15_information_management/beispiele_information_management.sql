@@ -1,0 +1,44 @@
+
+-- Welche Views gibt es im Informationm Schema?
+SELECT
+    name
+FROM sys.all_views
+WHERE schema_id = SCHEMA_ID('INFORMATION_SCHEMA')
+ORDER BY name;
+
+
+-- Referenzielle Aktionen anzeigen:
+SELECT
+    CONSTRAINT_NAME,
+    UNIQUE_CONSTRAINT_NAME,
+    UPDATE_RULE,
+    DELETE_RULE
+FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS;
+
+
+
+-- CHECK-Constraints anzeigen
+SELECT * FROM INFORMATION_SCHEMA.CHECK_CONSTRAINTS;
+
+-- Constraints anzeigen:
+SELECT * FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+
+-- Spalten und Datentypen anzeigen:
+SELECT * FROM INFORMATION_SCHEMA.COLUMNS
+
+-- Alle Spalten einer Tabelle anzeigen
+SELECT
+    COLUMN_NAME,
+    DATA_TYPE,
+    CHARACTER_MAXIMUM_LENGTH,
+    IS_NULLABLE,
+    COLUMN_DEFAULT
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'Patienten'
+  AND TABLE_SCHEMA = 'dbo'
+ORDER BY ORDINAL_POSITION;
+
+
+-- Alle Tabellen der Datenbank anzeigen:
+SELECT * FROM INFORMATION_SCHEMA.TABLES
+
