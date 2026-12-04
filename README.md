@@ -27,3 +27,7 @@
 - 17 – Trigger
 - 18 – Transaktionen
 
+## Tools 
+
+- [Window Funktionen Simulator](https://fachinformatiker-tools.de/window-functions.html)
+- [ERM SYS Tabellen (interaktiv)]([dd](https://fachinformatiker-tools.de/erm_sys_catalog_interaktiv.html))
