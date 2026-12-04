@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Server · Interaktiver Systemkatalog</title>
+<style>
+/* Alle Oberflächen verwenden dieselben Farbvariablen für beide Designs. */
+:root{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--text:#172337;--muted:#58677d;--line:#dce2eb;--accent:#2459cf;--soft:#edf3ff;--edge:#8497b5;--dot:#d5dde9;--shadow:0 6px 22px #1723370c}
+html[data-theme="dark"]{color-scheme:dark;--bg:#111925;--panel:#1b2636;--text:#edf3ff;--muted:#acbad0;--line:#34445b;--accent:#8eb4ff;--soft:#263d61;--edge:#6f88a8;--dot:#2e4057;--shadow:0 6px 22px #0002}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text)}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,input,select{border:1px solid var(--line);border-radius:8px;background:var(--panel)}button{padding:8px 12px}button:hover{border-color:var(--accent);background:var(--soft)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}a{color:var(--accent)}code,pre,.mono{font-family:Consolas,"Cascadia Code",monospace}h1,h2,h3,p{margin:0}header{padding:20px 24px 16px;background:var(--panel);border-bottom:1px solid var(--line)}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--accent)}h1{font-size:25px;line-height:1.35;letter-spacing:-.6px}.subtitle{color:var(--muted);margin-top:5px}.heading-actions{display:flex;gap:8px;align-items:center}.badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);padding:3px 7px;border-radius:5px;color:var(--muted);white-space:nowrap}.toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:18px}.field{display:grid;gap:4px}.field label{font-size:11px;font-weight:600;color:var(--muted)}.search{flex:1;min-width:190px;max-width:380px}.search-wrap{display:flex;gap:5px}.search input{padding:9px 11px;width:100%;min-width:0}.search button{padding:6px 11px}select{max-width:100%;padding:9px 30px 9px 10px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:calc(100dvh - var(--header-height,190px));min-height:480px}.diagram-shell{position:relative;min-width:0;display:flex;flex-direction:column}.diagram-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 15px;border-bottom:1px solid var(--line);background:var(--panel)}.zoom-controls{display:flex;gap:5px;align-items:center}.zoom-controls button{padding:4px 10px}.zoom-level{min-width:47px;text-align:center;font-size:12px;color:var(--muted)}#counts{font-size:12px;color:var(--muted)}#viewport{flex:1;overflow:hidden;position:relative;touch-action:none;cursor:grab;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:20px 20px;outline-offset:-4px}#viewport.panning{cursor:grabbing}#stage{position:absolute;top:0;left:0;transform-origin:0 0;width:1px;height:1px}#edges{position:absolute;overflow:visible;width:1px;height:1px;left:0;top:0}.edge path{fill:none;stroke:var(--edge);stroke-width:1.6;vector-effect:non-scaling-stroke}.edge .hit{stroke:transparent;stroke-width:16;cursor:pointer;pointer-events:stroke}.edge.dim{opacity:.13}.edge.active path:not(.hit){stroke:var(--accent);stroke-width:2.5}.edge.subtype path:not(.hit){stroke-dasharray:6 5}.edge text{font:11px "Segoe UI",sans-serif;fill:var(--accent);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}.node{position:absolute;width:296px;min-height:186px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;user-select:none;text-align:left;padding:0;color:var(--text)}.node:hover{background:var(--panel);border-color:var(--accent)}.node.selected{outline:3px solid var(--accent);outline-offset:2px}.node.neighbor{border-color:var(--accent)}.node.dim{opacity:.23}.node-head{display:block;border-bottom:1px solid var(--line);padding:10px 13px 9px;cursor:move}.node-meta{font-size:10px;color:var(--muted);display:block}.node-name{font:600 14px/1.5 Consolas,monospace;display:block;overflow-wrap:anywhere}.node-cols{display:block;padding:7px 13px}.node-row{display:flex;gap:8px;justify-content:space-between;font:12px/1.85 Consolas,monospace}.node-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.node-row span:last-child{font-size:10px;flex-shrink:0;color:var(--muted)}.join-col{color:var(--accent);font-weight:600}.node-foot{display:block;padding:0 13px 9px;font-size:11px;color:var(--muted)}.diagram-hint{padding:8px 15px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);background:var(--panel)}#empty{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;max-width:350px;width:85%;color:var(--muted);pointer-events:none}#empty strong{display:block;font-size:18px;color:var(--text);margin-bottom:5px}aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:21px 20px;min-width:0}aside h2{font-size:19px;overflow-wrap:anywhere;line-height:1.4;margin:5px 0 10px}aside h3{font-size:13px;margin:20px 0 9px}aside p{color:var(--muted);font-size:13px;margin-bottom:12px}.detail-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.close{padding:3px 9px}table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;color:var(--muted);font-size:11px;font-weight:600}td,th{padding:7px 3px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-family:Consolas,monospace;overflow-wrap:anywhere}td:last-child{color:var(--muted)}.relation-list{display:grid;gap:7px}.relation-button{width:100%;text-align:left;padding:9px 10px;overflow-wrap:anywhere}.relation-button strong{display:block;font:12px/1.5 Consolas,monospace}.relation-button small{color:var(--muted);font-size:11px}.notice{border-left:3px solid var(--accent);padding:10px 12px;background:var(--soft);border-radius:0 6px 6px 0;font-size:12px;margin:14px 0;color:var(--text)}pre{font-size:12px;line-height:1.6;padding:13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.sql-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.sql-heading h3{margin:17px 0 6px}.sql-heading button{font-size:11px;padding:4px 8px}#sql-status{font-size:11px;color:var(--muted);min-height:17px}details{font-size:12px;border-top:1px solid var(--line);margin-top:20px;padding-top:12px}summary{cursor:pointer;font-weight:600}details p{margin:9px 0;font-size:12px}details ul{padding-left:17px;color:var(--muted)}.legend{display:flex;gap:14px;flex-wrap:wrap;margin:15px 0;font-size:11px;color:var(--muted)}.legend span::before{content:"";display:inline-block;width:23px;border-top:2px solid var(--edge);vertical-align:middle;margin-right:6px}.legend .subtype::before{border-top-style:dashed}.welcome-steps{padding-left:19px;color:var(--muted);font-size:13px}.welcome-steps li{margin:10px 0}.pill{display:inline-block;padding:3px 7px;background:var(--soft);color:var(--accent);border-radius:5px;font-size:11px}.full-name{font:11px/1.7 Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+@media(max-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) 310px}header{padding:16px}.heading-actions .badge{display:none}}
+@media(max-width:720px){header{padding:14px}h1{font-size:21px}.subtitle{font-size:12px}.workspace{display:flex;flex-direction:column;height:auto;min-height:0}.diagram-shell{height:65dvh;min-height:400px}aside{border-left:0;border-top:1px solid var(--line);overflow:visible;padding:18px}.toolbar{gap:8px}.search{max-width:none;flex-basis:100%}.topic-field{flex:1 0 100%;min-width:0}.topic-field select{width:100%}.heading-actions button{font-size:12px;padding:7px 9px}.diagram-tools{flex-wrap:wrap}.diagram-hint{font-size:10px}.toolbar>button{padding:9px}.node{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="heading"><div><div class="eyebrow">Microsoft SQL Server</div><h1>Der Systemkatalog als ERM</h1><p class="subtitle">Systemansichten erkunden, Verknüpfungen verstehen und JOINs nachvollziehen.</p></div><div class="heading-actions"><span class="badge">OFFLINE NUTZBAR</span><button id="theme" type="button" aria-pressed="false">Dunkles Design</button></div></div>
+  <div class="toolbar">
+    <div class="field search"><label for="search">Ansicht oder Spalte suchen</label><div class="search-wrap"><input id="search" type="search" placeholder="z. B. foreign_keys oder object_id" autocomplete="off"><button id="clear-search" type="button" title="Suche löschen" aria-label="Suche löschen">×</button></div></div>
+    <div class="field topic-field"><label for="topic">Themenbereich</label><select id="topic"></select></div>
+    <button id="fit" type="button">Einpassen</button><button id="reset" type="button">Layout zurücksetzen</button>
+  </div>
+</header>
+<main class="workspace">
+  <section class="diagram-shell" aria-label="Interaktives Beziehungsdiagramm">
+    <div class="diagram-tools"><span id="counts" role="status" aria-live="polite"></span><div class="zoom-controls"><button id="zoom-out" type="button" aria-label="Verkleinern">−</button><span id="zoom-level" class="zoom-level">100 %</span><button id="zoom-in" type="button" aria-label="Vergrößern">+</button><button id="actual-size" type="button" title="Originalgröße">1:1</button></div></div>
+    <div id="viewport" tabindex="0" aria-label="Diagramm. Pfeiltasten verschieben, Plus und Minus zoomen, 0 passt ein, Escape hebt die Auswahl auf."><div id="stage"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div><div id="empty" hidden><strong>Keine passende Ansicht</strong>Suche ändern oder einen anderen Themenbereich wählen.</div></div>
+    <div class="diagram-hint">Mausrad: Zoom · Hintergrund ziehen: Navigation · Karte ziehen: Anordnung · Karte oder Linie anklicken: Details</div>
+  </section>
+  <aside id="details" aria-label="Details zur ausgewählten Systemansicht"></aside>
+</main>
+<noscript>Bitte JavaScript aktivieren, um das interaktive Diagramm zu verwenden.</noscript>
+<script>
+"use strict";
+// Die Daten sind ein didaktischer Ausschnitt, keine Abfrage einer verbundenen Datenbank.
+// Feldformat: Name, Datentyp und kurze Erklärung; Beziehungsfelder werden separat abgeleitet.
+const groups = [
+  ["core","Objekte & Spalten"], ["keys","Schlüssel & Constraints"],
+  ["storage","Indizes & Speicher"], ["modules","Module & Abhängigkeiten"],
+  ["security","Benutzer & Berechtigungen"], ["runtime","Instanz & Betrieb"],
+  ["info","INFORMATION_SCHEMA"]
+];
+const views = [];
+// Einheitliche Erzeugung der Karten hält Namen, Schema und Dokumentationslinks konsistent.
+function add(id,group,description,fields,note="") {
+  const schema=group==="info"?"INFORMATION_SCHEMA":"sys";
+  const name=schema+"."+id;
+  const kind=id.startsWith("dm_")?"DMV":group==="info"?"INFORMATION_SCHEMA":"Catalog View";
+  const section=kind==="DMV"?"system-dynamic-management-views":group==="info"?"system-information-schema-views":"system-catalog-views";
+  const slug=(group==="info"?id:"sys-"+id).toLowerCase().replaceAll("_","-");
+  views.push({id,group,name,schema,kind,description,fields,note,url:`https://learn.microsoft.com/en-us/sql/relational-databases/${section}/${slug}-transact-sql`});
+}
+// Objekte und ihre Eigenschaften innerhalb der aktuellen Datenbank.
+add("objects","core","Schemaweit definierte, benutzerdefinierte Datenbankobjekte.",[["object_id","int","Objekt-ID innerhalb dieser Datenbank"],["schema_id","int","Zugehöriges Schema"],["name","sysname","Objektname"],["type","char(2)","Objekttyp, z. B. U, V, P oder FN"],["parent_object_id","int","Übergeordnetes Objekt; 0 ohne Elternobjekt"],["create_date","datetime","Erstellungszeitpunkt"],["modify_date","datetime","Letzte Änderung der Objektdefinition"]]);
+add("tables","core","Zusätzliche Metadaten zu Benutzertabellen.",[["object_id","int","ID der Tabelle"],["schema_id","int","Schema der Tabelle"],["name","sysname","Tabellenname"],["is_memory_optimized","bit","Speicheroptimierte Tabelle"],["temporal_type_desc","nvarchar(60)","Rolle einer temporalen Tabelle"]],"sys.tables ist eine abgeleitete Sicht von sys.objects. Gemeinsame Eigenschaften wie name und schema_id werden geerbt.");
+add("columns","core","Spalten von Tabellen, Views und weiteren Objekten mit Spalten.",[["object_id","int","Objekt, zu dem die Spalte gehört"],["column_id","int","Spalten-ID innerhalb des Objekts"],["name","sysname","Spaltenname"],["user_type_id","int","ID des benutzerdefinierten oder eingebauten Datentyps"],["max_length","smallint","Maximale Länge in Bytes; -1 für MAX"],["is_nullable","bit","NULL erlaubt"],["is_identity","bit","Identity-Spalte"]],"column_id ist nur zusammen mit object_id eindeutig. Für den Datentyp user_type_id verwenden; system_type_id allein kann bei Aliasdatentypen mehrdeutige Treffer liefern.");
+add("schemas","core","Schemas als Namensräume und Container für Datenbankobjekte.",[["schema_id","int","Schema-ID"],["name","sysname","Schemaname, z. B. dbo"],["principal_id","int","Eigentümer des Schemas"]]);
+add("types","core","Systemdatentypen sowie benutzerdefinierte Alias- und CLR-Datentypen.",[["user_type_id","int","Eindeutige Typ-ID innerhalb der Datenbank"],["system_type_id","tinyint","Zugrunde liegender Systemdatentyp"],["schema_id","int","Schema des Typs"],["name","sysname","Typname"],["is_user_defined","bit","Benutzerdefinierter Datentyp"]]);
+add("views","core","Benutzerdefinierte Views und ihre Eigenschaften.",[["object_id","int","Objekt-ID der View"],["schema_id","int","Schema der View"],["name","sysname","Viewname"],["with_check_option","bit","WITH CHECK OPTION gesetzt"]],"Die SQL-Definition steht in sys.sql_modules, nicht direkt in sys.views.");
+add("identity_columns","core","Spalten mit automatisch erzeugten Identity-Werten.",[["object_id","int","Übergeordnetes Objekt"],["column_id","int","Spalten-ID"],["name","sysname","Spaltenname"],["seed_value","sql_variant","Startwert"],["increment_value","sql_variant","Schrittweite"],["last_value","sql_variant","Zuletzt erzeugter Wert"]]);
+add("computed_columns","core","Berechnete Spalten und ihre Ausdrücke.",[["object_id","int","Übergeordnetes Objekt"],["column_id","int","Spalten-ID"],["name","sysname","Spaltenname"],["definition","nvarchar(max)","Berechnungsausdruck"],["is_persisted","bit","Wert wird dauerhaft gespeichert"]]);
+add("sequences","core","Sequenzobjekte zur Erzeugung fortlaufender Zahlen.",[["object_id","int","Objekt-ID der Sequenz"],["schema_id","int","Schema der Sequenz"],["name","sysname","Sequenzname"],["user_type_id","int","Datentyp der Sequenz"],["current_value","sql_variant","Aktueller Sequenzwert"],["increment","sql_variant","Schrittweite"]]);
+// Schlüssel und Constraints: FK-Spalten benötigen die Richtung Quelle/Ziel.
+add("foreign_keys","keys","Fremdschlüssel mit ihren Quell- und Zieltabellen.",[["object_id","int","Objekt-ID des FK-Constraints"],["parent_object_id","int","Referenzierende Tabelle (Quelle)"],["referenced_object_id","int","Referenzierte Tabelle (Ziel)"],["key_index_id","int","Eindeutiger Index der referenzierten Tabelle"],["name","sysname","Constraintname"],["delete_referential_action_desc","nvarchar(60)","Aktion bei DELETE"],["is_disabled","bit","Constraint ist deaktiviert"],["is_not_trusted","bit","Vorhandene Daten sind nicht als geprüft markiert"]]);
+add("foreign_key_columns","keys","Spaltenpaare einer Fremdschlüsselbeziehung.",[["constraint_object_id","int","Zugehöriger Fremdschlüssel"],["constraint_column_id","int","Position im mehrspaltigen FK"],["parent_object_id","int","Referenzierende Tabelle"],["parent_column_id","int","Referenzierende Spalte"],["referenced_object_id","int","Referenzierte Tabelle"],["referenced_column_id","int","Referenzierte Spalte"]],"Bei zusammengesetzten Fremdschlüsseln enthält diese Sicht mehrere Zeilen. Quelle und Ziel jeweils über object_id UND column_id zuordnen.");
+add("key_constraints","keys","PRIMARY-KEY- und UNIQUE-Constraints.",[["object_id","int","Objekt-ID des Constraints"],["parent_object_id","int","Tabelle des Constraints"],["unique_index_id","int","Unterstützender eindeutiger Index"],["name","sysname","Constraintname"],["type","char(2)","PK oder UQ"]]);
+add("check_constraints","keys","CHECK-Bedingungen auf Tabellen- oder Spaltenebene.",[["object_id","int","Objekt-ID des Constraints"],["parent_object_id","int","Übergeordnete Tabelle"],["parent_column_id","int","Spalten-ID; 0 bei Tabellenconstraint"],["name","sysname","Constraintname"],["definition","nvarchar(max)","CHECK-Ausdruck"],["is_disabled","bit","Constraint ist deaktiviert"]],"Ein CHECK auf Tabellenebene kann mehrere Spalten betreffen. parent_column_id = 0 bezeichnet keine einzelne Spalte.");
+add("default_constraints","keys","DEFAULT-Ausdrücke für Tabellenspalten.",[["object_id","int","Objekt-ID des Constraints"],["parent_object_id","int","Übergeordnete Tabelle"],["parent_column_id","int","Spalte mit Standardwert"],["name","sysname","Constraintname"],["definition","nvarchar(max)","DEFAULT-Ausdruck"]]);
+// Speicherstrukturen: IDs von Indizes sind immer objektbezogen.
+add("indexes","storage","Indizes und Heaps von Tabellen und Views.",[["object_id","int","Tabelle oder View"],["index_id","int","Index innerhalb des Objekts; 0 = Heap"],["name","sysname","Indexname; NULL bei Heap"],["data_space_id","int","Dateigruppe oder Partitionsschema"],["type_desc","nvarchar(60)","Indexart"],["is_unique","bit","Eindeutiger Index"],["is_primary_key","bit","Unterstützt einen Primärschlüssel"]]);
+add("index_columns","storage","Spaltenzuordnung zu Indizes.",[["object_id","int","Tabelle oder View"],["index_id","int","Zugehöriger Index"],["column_id","int","Zugehörige Spalte; Sonderfälle möglich"],["index_column_id","int","Position innerhalb des Index"],["key_ordinal","tinyint","Position im Indexschlüssel; 0 ohne Schlüsselposition"],["is_included_column","bit","INCLUDE-Spalte"]],"column_id = 0 steht z. B. für den RID eines nicht gruppierten Index auf einem Heap. Ein INNER JOIN auf sys.columns zeigt nur tatsächlich zuordenbare Spalten.");
+add("partitions","storage","Partitionen von Tabellen und Indizes.",[["partition_id","bigint","Partitions-ID"],["object_id","int","Übergeordnetes Objekt"],["index_id","int","Zugehöriger Index"],["partition_number","int","Partitionsnummer innerhalb des Index"],["hobt_id","bigint","Heap- oder B-Tree-ID"],["rows","bigint","Ungefähre Zeilenzahl"]]);
+add("allocation_units","storage","Zuordnung und Umfang der Speichereinheiten.",[["allocation_unit_id","bigint","ID der Speichereinheit"],["container_id","bigint","Typabhängige Container-ID"],["type","tinyint","1 = IN_ROW, 2 = LOB, 3 = ROW_OVERFLOW"],["data_space_id","int","Dateigruppe"],["total_pages","bigint","Reservierte Seiten"],["used_pages","bigint","Verwendete Seiten"]],"Die Zuordnung zu Partitionen ist typabhängig. Das Beispiel gilt für Rowstore: Typ 1/3 über hobt_id, Typ 2 über partition_id. Columnstore benötigt zusätzliche Sichten und ist hier nicht modelliert.");
+add("data_spaces","storage","Gemeinsame Basissicht für Dateigruppen und Partitionsschemas.",[["data_space_id","int","ID des Datenraums"],["name","sysname","Name"],["type","char(2)","FG, FD, FX oder PS"],["type_desc","nvarchar(60)","Art des Datenraums"]]);
+add("filegroups","storage","Dateigruppen der aktuellen Datenbank.",[["data_space_id","int","ID der Dateigruppe"],["name","sysname","Dateigruppenname"],["is_default","bit","Standarddateigruppe"],["is_read_only","bit","Schreibgeschützte Dateigruppe"]]);
+add("database_files","storage","Dateien der aktuellen Datenbank.",[["file_id","int","Datei-ID innerhalb der Datenbank"],["data_space_id","int","Dateigruppe; 0 bei Protokolldatei"],["name","sysname","Logischer Dateiname"],["physical_name","nvarchar(260)","Pfad der Datei"],["type_desc","nvarchar(60)","ROWS, LOG usw."],["size","int","Größe in 8-KB-Seiten"]]);
+add("partition_schemes","storage","Abbildung einer Partitionsfunktion auf Dateigruppen.",[["data_space_id","int","ID des Partitionsschemas"],["function_id","int","Verwendete Partitionsfunktion"],["name","sysname","Name des Partitionsschemas"]]);
+add("partition_functions","storage","Funktionen zur Aufteilung von Werten in Partitionen.",[["function_id","int","ID der Partitionsfunktion"],["name","sysname","Funktionsname"],["fanout","int","Anzahl der Partitionen"],["boundary_value_on_right","bit","Grenzwert gehört zur rechten Partition"]]);
+add("destination_data_spaces","storage","Zieldateigruppen eines Partitionsschemas.",[["partition_scheme_id","int","ID des Partitionsschemas"],["destination_id","int","Position der Zielzuordnung"],["data_space_id","int","ID der Zieldateigruppe"]]);
+// Module und Abhängigkeiten. Nicht auflösbare oder datenbankübergreifende IDs beachten.
+add("procedures","modules","Gespeicherte Prozeduren und ihre Metadaten.",[["object_id","int","Objekt-ID der Prozedur"],["schema_id","int","Schema"],["name","sysname","Prozedurname"],["type","char(2)","z. B. P oder PC"]]);
+add("sql_modules","modules","SQL-Definitionen von T-SQL-Modulen.",[["object_id","int","Objekt-ID des Moduls"],["definition","nvarchar(max)","SQL-Quelltext; ggf. NULL"],["uses_ansi_nulls","bit","ANSI_NULLS bei Erstellung"],["is_schema_bound","bit","WITH SCHEMABINDING"],["execute_as_principal_id","int","Ausführungskontext; NULL = CALLER, -2 = OWNER"]],"Die Definition kann bei Verschlüsselung oder fehlenden Berechtigungen NULL sein. Ausführungskontexte mit NULL oder -2 sind keine direkten principal_id-Verweise.");
+add("parameters","modules","Parameter von Prozeduren und Funktionen.",[["object_id","int","Objekt-ID der Routine"],["parameter_id","int","Parameterposition; 0 kann Rückgabewert sein"],["name","sysname","Parametername"],["user_type_id","int","Datentyp"],["is_output","bit","OUTPUT-Parameter"],["max_length","smallint","Länge in Bytes"]]);
+add("triggers","modules","DML- und datenbankweite DDL-Trigger.",[["object_id","int","Objekt-ID des Triggers"],["parent_class","tinyint","0 = Datenbank, 1 = Objekt"],["parent_id","int","0 oder ID der Tabelle/View"],["name","sysname","Triggername"],["is_disabled","bit","Trigger ist deaktiviert"],["is_instead_of_trigger","bit","INSTEAD OF statt AFTER"]],"Datenbankweite DDL-Trigger haben kein Elternobjekt in sys.objects. Die Elternzuordnung gilt nur für parent_class = 1.");
+add("sql_expression_dependencies","modules","Namentliche Abhängigkeiten innerhalb gespeicherter SQL-Ausdrücke.",[["referencing_id","int","ID des abhängigen Objekts"],["referenced_id","int","ID des referenzierten Objekts; ggf. NULL"],["referenced_class","tinyint","1 = Objekt/Spalte; weitere Klassen möglich"],["referenced_database_name","sysname","Referenzierte Datenbank; ggf. NULL"],["referenced_schema_name","sysname","Referenziertes Schema"],["referenced_entity_name","sysname","Name des referenzierten Objekts"]],"referenced_id kann bei datenbankübergreifenden oder nicht auflösbaren Referenzen NULL sein. Ein Objekt-JOIN gilt nur für referenced_class = 1. Dynamisches SQL wird nicht vollständig erfasst.");
+add("synonyms","modules","Synonyme als alternative Namen für Datenbankobjekte.",[["object_id","int","Objekt-ID des Synonyms"],["schema_id","int","Schema des Synonyms"],["name","sysname","Synonymname"],["base_object_name","nvarchar(1035)","Mehrteiliger Name des Zielobjekts"]],"base_object_name ist ein Name, keine object_id. Daher wird keine universell gültige direkte ID-Verknüpfung zum Zielobjekt gezeichnet.");
+add("assemblies","modules","Registrierte CLR-Assemblies.",[["assembly_id","int","Assembly-ID"],["name","sysname","Assemblyname"],["principal_id","int","Eigentümer"],["permission_set_desc","nvarchar(60)","Berechtigungssatz"]]);
+add("assembly_modules","modules","CLR-Module und ihre Zuordnung zu Assemblies.",[["object_id","int","Objekt-ID des CLR-Moduls"],["assembly_id","int","Zugehörige Assembly"],["assembly_class","sysname","Implementierende CLR-Klasse"],["assembly_method","sysname","Implementierende CLR-Methode"]]);
+// Sicherheitsmetadaten: Server- und Datenbank-Principals bilden getrennte ID-Räume.
+add("database_principals","security","Benutzer, Rollen und weitere Sicherheitsprinzipale der Datenbank.",[["principal_id","int","ID innerhalb der Datenbank"],["name","sysname","Benutzer- oder Rollenname"],["type_desc","nvarchar(60)","Typ des Prinzipals"],["sid","varbinary(85)","Sicherheits-ID"],["default_schema_name","sysname","Standardschema"],["authentication_type_desc","nvarchar(60)","Art der Authentifizierung"]],"principal_id ist nicht mit der principal_id eines Serverlogins gleichzusetzen. Eine SID-Zuordnung ist nur bei passenden Authentifizierungstypen sinnvoll; enthaltene Benutzer benötigen kein Serverlogin.");
+add("database_role_members","security","Mitgliedschaften in Datenbankrollen.",[["role_principal_id","int","Datenbankrolle"],["member_principal_id","int","Mitglied der Rolle"]]);
+add("database_permissions","security","Explizite Berechtigungen innerhalb der Datenbank.",[["grantee_principal_id","int","Berechtigungsempfänger"],["grantor_principal_id","int","Berechtigungsvergeber"],["class","tinyint","Sicherungsfähige Klasse; 1 = Objekt/Spalte"],["major_id","int","Klassenabhängige Objekt-ID"],["minor_id","int","Bei class = 1: Spalten-ID oder 0"],["permission_name","nvarchar(128)","Berechtigung"],["state_desc","nvarchar(60)","GRANT, DENY usw."]],"major_id ist nur bei class = 1 eine object_id. minor_id = 0 bezeichnet das gesamte Objekt. Berechtigungen fester Rollen stehen nicht vollständig in dieser Sicht.");
+add("server_principals","security","Logins, Serverrollen und andere Serverprinzipale.",[["principal_id","int","Serverweite Prinzipal-ID"],["name","sysname","Login- oder Rollenname"],["sid","varbinary(85)","Sicherheits-ID"],["type_desc","nvarchar(60)","Prinzipaltyp"],["is_disabled","bit","Login ist deaktiviert"]]);
+add("server_role_members","security","Mitgliedschaften in Serverrollen.",[["role_principal_id","int","Serverrolle"],["member_principal_id","int","Mitglied der Serverrolle"]]);
+add("server_permissions","security","Explizite Berechtigungen auf Serverebene.",[["grantee_principal_id","int","Berechtigungsempfänger"],["grantor_principal_id","int","Berechtigungsvergeber"],["class","tinyint","Art des sicherungsfähigen Elements"],["major_id","int","Klassenabhängige ID"],["permission_name","nvarchar(128)","Serverberechtigung"],["state_desc","nvarchar(60)","Berechtigungszustand"]]);
+add("sql_logins","security","Zusätzliche Eigenschaften von SQL-authentifizierten Logins.",[["principal_id","int","Serverweite Prinzipal-ID"],["name","sysname","Loginname"],["is_policy_checked","bit","Kennwortrichtlinie wird geprüft"],["is_expiration_checked","bit","Kennwortablauf wird geprüft"]]);
+add("certificates","security","Zertifikate innerhalb der Datenbank.",[["certificate_id","int","Zertifikat-ID"],["name","sysname","Zertifikatsname"],["principal_id","int","Eigentümer"],["subject","nvarchar(4000)","Betreff"],["expiry_date","datetime","Ablaufdatum"]]);
+add("asymmetric_keys","security","Asymmetrische Schlüssel innerhalb der Datenbank.",[["asymmetric_key_id","int","Schlüssel-ID"],["name","sysname","Schlüsselname"],["principal_id","int","Eigentümer"],["algorithm_desc","nvarchar(60)","Algorithmus"],["key_length","int","Schlüssellänge"]]);
+// Betriebszustand der Instanz. DMVs ändern sich während der Abfrage und sind kein FK-Modell.
+add("databases","runtime","Datenbanken der SQL-Server-Instanz.",[["database_id","int","Datenbank-ID innerhalb der Instanz"],["name","sysname","Datenbankname"],["state_desc","nvarchar(60)","Datenbankzustand"],["recovery_model_desc","nvarchar(60)","Wiederherstellungsmodell"],["compatibility_level","tinyint","Kompatibilitätsgrad"]]);
+add("master_files","runtime","Instanzweite Übersicht der Datenbankdateien.",[["database_id","int","Zugehörige Datenbank"],["file_id","int","Datei-ID innerhalb der Datenbank"],["name","sysname","Logischer Dateiname"],["physical_name","nvarchar(260)","Physischer Dateipfad"],["type_desc","nvarchar(60)","Dateityp"],["size","int","Größe in 8-KB-Seiten"]]);
+add("dm_exec_sessions","runtime","Aktive authentifizierte Sitzungen und interne Sitzungen.",[["session_id","smallint","Sitzungs-ID"],["login_name","nvarchar(128)","Aktueller Loginname"],["host_name","nvarchar(128)","Vom Client gemeldeter Rechnername"],["program_name","nvarchar(128)","Clientprogramm"],["status","nvarchar(30)","Sitzungszustand"],["database_id","smallint","Aktuelle Datenbank der Sitzung"],["is_user_process","bit","Benutzersitzung"]]);
+add("dm_exec_connections","runtime","Verbindungsinformationen wie Transport und Clientadresse.",[["connection_id","uniqueidentifier","Verbindungs-ID"],["session_id","int","Zugehörige Sitzung; ggf. NULL"],["net_transport","nvarchar(40)","Transportprotokoll"],["client_net_address","varchar(48)","Clientadresse"],["connect_time","datetime","Verbindungsbeginn"]],"Eine Sitzung kann mehrere Verbindungen haben, z. B. mit MARS. Nicht jede Verbindung muss eine Sitzung oder laufende Anfrage besitzen.");
+add("dm_exec_requests","runtime","Aktuell ausgeführte Anfragen.",[["session_id","smallint","Ausführende Sitzung"],["request_id","int","Anfrage-ID innerhalb der Sitzung"],["connection_id","uniqueidentifier","Verbindung der Anfrage"],["database_id","smallint","Datenbank der Anfrage"],["blocking_session_id","smallint","Blockierende Sitzung; 0 und negative Sonderwerte möglich"],["status","nvarchar(30)","Anfragezustand"],["command","nvarchar(32)","Befehlstyp"],["wait_type","nvarchar(60)","Aktueller Wartetyp"]]);
+add("dm_tran_session_transactions","runtime","Zuordnung zwischen Sitzungen und Transaktionen.",[["session_id","int","Sitzungs-ID"],["transaction_id","bigint","Transaktions-ID"],["is_user_transaction","bit","Benutzertransaktion"],["is_local","bit","Lokale Transaktion"]],"Sitzungen und Transaktionen können eine n:m-Beziehung bilden, etwa bei gebundenen Sitzungen. Transaktionszähler verschiedener DMVs können voneinander abweichen.");
+add("dm_tran_active_transactions","runtime","Aktive Transaktionen der Instanz.",[["transaction_id","bigint","Transaktions-ID"],["name","nvarchar(32)","Transaktionsname"],["transaction_begin_time","datetime","Beginn"],["transaction_type","int","Transaktionstyp"],["transaction_state","int","Transaktionszustand"]]);
+add("dm_tran_database_transactions","runtime","Datenbankbezogene Informationen zu Transaktionen.",[["transaction_id","bigint","Zugehörige Transaktion"],["database_id","int","Betroffene Datenbank"],["database_transaction_log_bytes_used","bigint","Verwendete Protokollbytes"],["database_transaction_state","int","Datenbankbezogener Transaktionszustand"]]);
+add("dm_tran_locks","runtime","Aktuelle Sperranforderungen des Lock-Managers.",[["request_session_id","int","Anfordernde Sitzung; Sonderwerte möglich"],["resource_database_id","int","Datenbank der Ressource"],["request_owner_type","nvarchar(60)","Art des Sperrenbesitzers"],["request_owner_id","bigint","Typabhängige Besitzer-ID"],["resource_type","nvarchar(60)","Art der Ressource"],["request_mode","nvarchar(60)","Sperrmodus"],["request_status","nvarchar(60)","GRANT, WAIT usw."]],"request_owner_id ist nur bei request_owner_type = 'TRANSACTION' eine Transaktions-ID. Eine Sitzung kann sehr viele Sperranforderungen besitzen.");
+add("dm_os_waiting_tasks","runtime","Momentan wartende Tasks der SQL-Server-Ausführung.",[["session_id","smallint","Sitzung des Tasks"],["exec_context_id","int","Ausführungskontext"],["blocking_session_id","smallint","Blockierende Sitzung; Sonderwerte möglich"],["wait_type","nvarchar(60)","Wartetyp"],["wait_duration_ms","bigint","Wartezeit in Millisekunden"]],"Parallele Anfragen können mehrere wartende Tasks erzeugen. Negative blocking_session_id-Werte haben eine besondere Bedeutung und verweisen nicht auf normale Sitzungen.");
+// Standardisierte Metadaten. Mehrteilige Namen bei Verknüpfungen vollständig vergleichen.
+add("SCHEMATA","info","Schemas, die für den aktuellen Benutzer sichtbar sind.",[["CATALOG_NAME","nvarchar(128)","Datenbankname"],["SCHEMA_NAME","nvarchar(128)","Schemaname"],["SCHEMA_OWNER","nvarchar(128)","Schemaeigentümer"]]);
+add("TABLES","info","Sichtbare Tabellen und Views der aktuellen Datenbank.",[["TABLE_CATALOG","nvarchar(128)","Datenbank"],["TABLE_SCHEMA","nvarchar(128)","Schema"],["TABLE_NAME","sysname","Objektname"],["TABLE_TYPE","varchar(10)","BASE TABLE oder VIEW"]]);
+add("COLUMNS","info","Spalteninformationen in standardisierter Form.",[["TABLE_CATALOG","nvarchar(128)","Datenbank"],["TABLE_SCHEMA","nvarchar(128)","Schema"],["TABLE_NAME","sysname","Tabelle oder View"],["COLUMN_NAME","sysname","Spaltenname"],["ORDINAL_POSITION","int","Spaltenposition"],["DATA_TYPE","nvarchar(128)","Datentyp"],["IS_NULLABLE","varchar(3)","YES oder NO"]],"ORDINAL_POSITION entspricht nicht zwingend sys.columns.column_id. Für SQL-Server-spezifische Eigenschaften die sys-Sichten verwenden.");
+add("VIEWS","info","Sichtbare Views und ihre SQL-Definitionen.",[["TABLE_CATALOG","nvarchar(128)","Datenbank"],["TABLE_SCHEMA","nvarchar(128)","Schema"],["TABLE_NAME","sysname","Viewname"],["VIEW_DEFINITION","nvarchar(4000)","Definition, auf 4000 Zeichen begrenzt"],["CHECK_OPTION","varchar(7)","CHECK OPTION"]],"Für vollständige längere Definitionen sys.sql_modules verwenden.");
+add("TABLE_CONSTRAINTS","info","PRIMARY KEY, UNIQUE, FOREIGN KEY und CHECK.",[["CONSTRAINT_CATALOG","nvarchar(128)","Datenbank des Constraints"],["CONSTRAINT_SCHEMA","nvarchar(128)","Schema des Constraints"],["CONSTRAINT_NAME","sysname","Constraintname"],["TABLE_CATALOG","nvarchar(128)","Datenbank der Tabelle"],["TABLE_SCHEMA","nvarchar(128)","Schema der Tabelle"],["TABLE_NAME","sysname","Tabellenname"],["CONSTRAINT_TYPE","varchar(11)","Constrainttyp"]],"DEFAULT-Constraints und die Spalteneigenschaft NOT NULL sind hier nicht als eigene Constraints enthalten.");
+add("KEY_COLUMN_USAGE","info","Spalten von PRIMARY-KEY-, UNIQUE- und FOREIGN-KEY-Constraints.",[["CONSTRAINT_CATALOG","nvarchar(128)","Datenbank des Constraints"],["CONSTRAINT_SCHEMA","nvarchar(128)","Schema des Constraints"],["CONSTRAINT_NAME","sysname","Constraintname"],["TABLE_CATALOG","nvarchar(128)","Datenbank der Tabelle"],["TABLE_SCHEMA","nvarchar(128)","Schema der Tabelle"],["TABLE_NAME","sysname","Tabellenname"],["COLUMN_NAME","sysname","Beteiligte Spalte"],["ORDINAL_POSITION","int","Position im Constraint"]]);
+add("REFERENTIAL_CONSTRAINTS","info","Regeln von Fremdschlüsseln und Verweis auf den Zielschlüssel.",[["CONSTRAINT_CATALOG","nvarchar(128)","Datenbank des Fremdschlüssels"],["CONSTRAINT_SCHEMA","nvarchar(128)","Schema des Fremdschlüssels"],["CONSTRAINT_NAME","sysname","Fremdschlüsselname"],["UNIQUE_CONSTRAINT_CATALOG","nvarchar(128)","Datenbank des Zielschlüssels"],["UNIQUE_CONSTRAINT_SCHEMA","nvarchar(128)","Schema des Zielschlüssels"],["UNIQUE_CONSTRAINT_NAME","sysname","Name des Zielschlüssels"],["UPDATE_RULE","varchar(11)","Referenzielle Aktion bei UPDATE"],["DELETE_RULE","varchar(11)","Referenzielle Aktion bei DELETE"]]);
+add("CHECK_CONSTRAINTS","info","CHECK-Ausdrücke in standardisierter Form.",[["CONSTRAINT_CATALOG","nvarchar(128)","Datenbank des Constraints"],["CONSTRAINT_SCHEMA","nvarchar(128)","Schema des Constraints"],["CONSTRAINT_NAME","sysname","Constraintname"],["CHECK_CLAUSE","nvarchar(4000)","CHECK-Ausdruck"]]);
+add("ROUTINES","info","Sichtbare Prozeduren und Funktionen der aktuellen Datenbank.",[["SPECIFIC_CATALOG","nvarchar(128)","Datenbank der Routine"],["SPECIFIC_SCHEMA","nvarchar(128)","Schema der Routine"],["SPECIFIC_NAME","sysname","Identifizierender Routinenname"],["ROUTINE_NAME","sysname","Routinenname"],["ROUTINE_TYPE","nvarchar(20)","PROCEDURE oder FUNCTION"],["ROUTINE_DEFINITION","nvarchar(4000)","Auf 4000 Zeichen begrenzte Definition"]]);
+add("PARAMETERS","info","Parameter von Routinen in standardisierter Form.",[["SPECIFIC_CATALOG","nvarchar(128)","Datenbank der Routine"],["SPECIFIC_SCHEMA","nvarchar(128)","Schema der Routine"],["SPECIFIC_NAME","sysname","Identifizierender Routinenname"],["ORDINAL_POSITION","int","Parameterposition"],["PARAMETER_NAME","sysname","Parametername"],["PARAMETER_MODE","nvarchar(10)","IN, OUT oder INOUT"],["DATA_TYPE","nvarchar(128)","Datentyp"]]);
+
+const byId=new Map(views.map(v=>[v.id,v]));
+const relations=[];
+// Jede Beziehung speichert explizite Spaltenpaare. So bleiben zusammengesetzte JOINs vollständig.
+function link(from,to,pairs,label,note="",options={}) {
+  relations.push({id:relations.length,from,to,pairs,label,note,...options});
+}
+const same=(...names)=>names.map(n=>[n,n]);
+link("tables","objects",same("object_id"),"Tabellen sind Objekte","Gleiche object_id; abgeleitete Sicht mit tabellenspezifischen Eigenschaften.",{subtype:true});
+link("views","objects",same("object_id"),"Views sind Objekte","Gleiche object_id; abgeleitete Sicht.",{subtype:true});
+link("objects","schemas",same("schema_id"),"Objekt gehört zu Schema");
+link("tables","schemas",same("schema_id"),"Schema der Tabelle");
+link("columns","tables",same("object_id"),"Spalten einer Tabelle","Die Sicht sys.columns enthält auch Spalten anderer Objekttypen.");
+link("columns","views",same("object_id"),"Spalten einer View");
+link("columns","types",same("user_type_id"),"Datentyp der Spalte","user_type_id identifiziert auch Aliasdatentypen eindeutig.");
+link("identity_columns","columns",same("object_id","column_id"),"Identity-Eigenschaften","Beide Spalten sind für die Zuordnung nötig.",{subtype:true});
+link("computed_columns","columns",same("object_id","column_id"),"Berechnete Spalten","Beide Spalten sind für die Zuordnung nötig.",{subtype:true});
+link("sequences","objects",same("object_id"),"Sequenzen sind Objekte","Abgeleitete Sicht.",{subtype:true});
+link("sequences","types",same("user_type_id"),"Datentyp der Sequenz");
+link("types","schemas",same("schema_id"),"Schema des Datentyps");
+link("foreign_keys","tables",[["parent_object_id","object_id"]],"FK: referenzierende Tabelle","Quelle: Tabelle, die den Fremdschlüssel enthält.");
+link("foreign_keys","tables",[["referenced_object_id","object_id"]],"FK: referenzierte Tabelle","Ziel: Tabelle, auf deren eindeutigen Schlüssel verwiesen wird.");
+link("foreign_key_columns","foreign_keys",[["constraint_object_id","object_id"]],"Spaltenpaare des Fremdschlüssels");
+link("foreign_key_columns","columns",[["parent_object_id","object_id"],["parent_column_id","column_id"]],"FK: referenzierende Spalte","Die Spalte der Quelltabelle.");
+link("foreign_key_columns","columns",[["referenced_object_id","object_id"],["referenced_column_id","column_id"]],"FK: referenzierte Spalte","Die Spalte der Zieltabelle.");
+link("foreign_keys","indexes",[["referenced_object_id","object_id"],["key_index_id","index_id"]],"Eindeutiger Zielindex des FK");
+link("key_constraints","tables",[["parent_object_id","object_id"]],"Tabelle des PK-/UNIQUE-Constraints");
+link("key_constraints","indexes",[["parent_object_id","object_id"],["unique_index_id","index_id"]],"Index unterstützt PK oder UNIQUE","index_id allein ist nicht datenbankweit eindeutig.");
+link("check_constraints","tables",[["parent_object_id","object_id"]],"Tabelle der CHECK-Bedingung");
+link("check_constraints","columns",[["parent_object_id","object_id"],["parent_column_id","column_id"]],"Spaltenbezogener CHECK","Tabellenbezogene CHECKs haben parent_column_id = 0 und erscheinen in diesem INNER JOIN nicht.");
+link("default_constraints","columns",[["parent_object_id","object_id"],["parent_column_id","column_id"]],"DEFAULT der Spalte");
+link("default_constraints","tables",[["parent_object_id","object_id"]],"Tabelle des DEFAULT-Constraints");
+link("indexes","objects",same("object_id"),"Indizes eines Objekts","Tabellen und indizierte Views können Indizes besitzen.");
+link("index_columns","indexes",same("object_id","index_id"),"Spalten eines Index","Die Index-ID gilt nur innerhalb des Objekts.");
+link("index_columns","columns",same("object_id","column_id"),"Spaltenzuordnung des Index","Sonderwerte wie column_id = 0 finden keine Spalte in sys.columns.");
+link("partitions","indexes",same("object_id","index_id"),"Partitionen eines Index oder Heaps");
+link("indexes","data_spaces",same("data_space_id"),"Datenraum des Index","Bei bestimmten Indexarten kann data_space_id = 0 sein; dieser INNER JOIN zeigt nur passende Datenräume.");
+link("filegroups","data_spaces",same("data_space_id"),"Dateigruppe als Datenraum","Abgeleitete Sicht.",{subtype:true});
+link("partition_schemes","data_spaces",same("data_space_id"),"Partitionsschema als Datenraum","Abgeleitete Sicht.",{subtype:true});
+link("database_files","filegroups",same("data_space_id"),"Dateien einer Dateigruppe","Protokolldateien haben data_space_id = 0 und keine Dateigruppe.");
+link("partition_schemes","partition_functions",same("function_id"),"Partitionsfunktion des Schemas");
+link("destination_data_spaces","partition_schemes",[["partition_scheme_id","data_space_id"]],"Ziele eines Partitionsschemas");
+link("destination_data_spaces","filegroups",same("data_space_id"),"Zieldateigruppe der Partition");
+link("allocation_units","filegroups",same("data_space_id"),"Dateigruppe der Speichereinheit");
+link("allocation_units","partitions",[["container_id","hobt_id"],["container_id","partition_id"]],"Speichereinheiten einer Rowstore-Partition","Typabhängige Zuordnung. Dieses Beispiel beschränkt sich auf Rowstore; für Columnstore sind weitere Sichten nötig.",{sql:"-- Rowstore-Partitionen und ihre Speichereinheiten\nSELECT p.object_id, p.index_id, p.partition_number,\n       a.type_desc, a.used_pages\nFROM sys.partitions AS p\nINNER JOIN sys.indexes AS i\n    ON i.object_id = p.object_id\n   AND i.index_id = p.index_id\nINNER JOIN sys.allocation_units AS a\n    ON (a.type IN (1, 3) AND a.container_id = p.hobt_id)\n    OR (a.type = 2 AND a.container_id = p.partition_id)\nWHERE i.type IN (0, 1, 2);"});
+link("procedures","objects",same("object_id"),"Prozeduren sind Objekte","Abgeleitete Sicht.",{subtype:true});
+link("sql_modules","objects",same("object_id"),"Definition eines T-SQL-Objekts","Datenbankweite DDL-Trigger sind ein Sonderfall und nicht in sys.objects enthalten.");
+link("sql_modules","views",same("object_id"),"SQL-Definition einer View");
+link("sql_modules","procedures",same("object_id"),"SQL-Definition einer Prozedur");
+link("parameters","objects",same("object_id"),"Parameter eines Moduls");
+link("parameters","types",same("user_type_id"),"Datentyp des Parameters");
+link("triggers","objects",[["parent_id","object_id"]],"DML-Trigger auf Tabelle oder View","Nur parent_class = 1 ist eine Objektzuordnung.",{where:"a.parent_class = 1"});
+link("triggers","sql_modules",same("object_id"),"T-SQL-Definition eines Triggers");
+link("sql_expression_dependencies","objects",[["referencing_id","object_id"]],"Abhängiges Objekt","Der JOIN beschränkt die Auswertung auf Objekte, die in sys.objects sichtbar sind.");
+link("sql_expression_dependencies","objects",[["referenced_id","object_id"]],"Referenziertes Objekt","Nur lokal auflösbare Objekt-/Spaltenreferenzen. Andere Klassen oder NULL-IDs liefern keinen Objekt-Treffer.",{where:"a.referenced_class = 1"});
+link("synonyms","objects",same("object_id"),"Synonyme sind Objekte","Abgeleitete Sicht.",{subtype:true});
+link("assembly_modules","objects",same("object_id"),"CLR-Modul als Objekt");
+link("assembly_modules","assemblies",same("assembly_id"),"Assembly des CLR-Moduls");
+link("schemas","database_principals",same("principal_id"),"Eigentümer des Schemas");
+link("assemblies","database_principals",same("principal_id"),"Eigentümer der Assembly");
+link("certificates","database_principals",same("principal_id"),"Eigentümer des Zertifikats");
+link("asymmetric_keys","database_principals",same("principal_id"),"Eigentümer des asymmetrischen Schlüssels");
+link("database_role_members","database_principals",[["role_principal_id","principal_id"]],"Datenbankrolle");
+link("database_role_members","database_principals",[["member_principal_id","principal_id"]],"Mitglied der Datenbankrolle");
+link("database_permissions","database_principals",[["grantee_principal_id","principal_id"]],"Empfänger einer Datenbankberechtigung");
+link("database_permissions","database_principals",[["grantor_principal_id","principal_id"]],"Vergeber einer Datenbankberechtigung");
+link("database_permissions","objects",[["major_id","object_id"]],"Berechtigung auf Objekt oder Spalte","major_id ist nur für class = 1 als object_id zu interpretieren.",{where:"a.class = 1"});
+link("database_permissions","columns",[["major_id","object_id"],["minor_id","column_id"]],"Explizite Spaltenberechtigung","Nur class = 1 und minor_id > 0. Objektberechtigungen mit minor_id = 0 erscheinen hier nicht.",{where:"a.class = 1 AND a.minor_id > 0"});
+link("server_role_members","server_principals",[["role_principal_id","principal_id"]],"Serverrolle");
+link("server_role_members","server_principals",[["member_principal_id","principal_id"]],"Mitglied der Serverrolle");
+link("server_permissions","server_principals",[["grantee_principal_id","principal_id"]],"Empfänger einer Serverberechtigung");
+link("server_permissions","server_principals",[["grantor_principal_id","principal_id"]],"Vergeber einer Serverberechtigung");
+link("sql_logins","server_principals",same("principal_id"),"SQL-Login als Serverprinzipal","Abgeleitete Sicht.",{subtype:true});
+link("databases","master_files",same("database_id"),"Dateien einer Datenbank");
+link("dm_exec_sessions","databases",same("database_id"),"Aktuelle Datenbank der Sitzung");
+link("dm_exec_connections","dm_exec_sessions",same("session_id"),"Verbindungen einer Sitzung","Eine Sitzung kann mehrere Verbindungen besitzen.");
+link("dm_exec_requests","dm_exec_sessions",same("session_id"),"Laufende Anfragen einer Sitzung","Schlafende Sitzungen besitzen keine laufende Anfrage.");
+link("dm_exec_requests","dm_exec_connections",same("connection_id"),"Verbindung einer Anfrage");
+link("dm_exec_requests","databases",same("database_id"),"Datenbank einer Anfrage");
+link("dm_exec_requests","dm_exec_sessions",[["blocking_session_id","session_id"]],"Blockierende Sitzung einer Anfrage","Nur positive IDs lassen sich als Sitzungen zuordnen.",{where:"a.blocking_session_id > 0"});
+link("dm_tran_session_transactions","dm_exec_sessions",same("session_id"),"Transaktionen einer Sitzung");
+link("dm_tran_session_transactions","dm_tran_active_transactions",same("transaction_id"),"Aktive Transaktion einer Sitzungszuordnung");
+link("dm_tran_database_transactions","dm_tran_active_transactions",same("transaction_id"),"Datenbankanteil einer Transaktion");
+link("dm_tran_database_transactions","databases",same("database_id"),"Von der Transaktion betroffene Datenbank");
+link("dm_tran_locks","dm_exec_sessions",[["request_session_id","session_id"]],"Sitzung einer Sperranforderung","Sonderwerte werden ausgeschlossen.",{where:"a.request_session_id > 0"});
+link("dm_tran_locks","databases",[["resource_database_id","database_id"]],"Datenbank der gesperrten Ressource");
+link("dm_tran_locks","dm_tran_active_transactions",[["request_owner_id","transaction_id"]],"Transaktion als Sperrenbesitzer","Die Interpretation der Besitzer-ID hängt von request_owner_type ab.",{where:"a.request_owner_type = 'TRANSACTION'"});
+link("dm_os_waiting_tasks","dm_exec_sessions",same("session_id"),"Wartende Tasks einer Sitzung");
+link("dm_os_waiting_tasks","dm_exec_sessions",[["blocking_session_id","session_id"]],"Blockierende Sitzung eines Tasks","Nur positive IDs sind normale Sitzungs-IDs.",{where:"a.blocking_session_id > 0"});
+const tableNames=same("TABLE_CATALOG","TABLE_SCHEMA","TABLE_NAME");
+const constraintNames=same("CONSTRAINT_CATALOG","CONSTRAINT_SCHEMA","CONSTRAINT_NAME");
+link("TABLES","SCHEMATA",[["TABLE_CATALOG","CATALOG_NAME"],["TABLE_SCHEMA","SCHEMA_NAME"]],"Schema einer Tabelle oder View");
+link("COLUMNS","TABLES",tableNames,"Spalten einer Tabelle oder View");
+link("VIEWS","TABLES",tableNames,"View als Tabellenmetadatum","TABLES enthält BASE TABLE und VIEW.",{subtype:true});
+link("TABLE_CONSTRAINTS","TABLES",tableNames,"Constraints einer Tabelle");
+link("KEY_COLUMN_USAGE","TABLE_CONSTRAINTS",constraintNames,"Spalten eines Schlüsselconstraints");
+link("KEY_COLUMN_USAGE","COLUMNS",[...tableNames,["COLUMN_NAME","COLUMN_NAME"]],"Tabellenspalte eines Schlüsselconstraints");
+link("REFERENTIAL_CONSTRAINTS","TABLE_CONSTRAINTS",constraintNames,"FK-Constraint und seine Tabelle");
+link("REFERENTIAL_CONSTRAINTS","TABLE_CONSTRAINTS",[["UNIQUE_CONSTRAINT_CATALOG","CONSTRAINT_CATALOG"],["UNIQUE_CONSTRAINT_SCHEMA","CONSTRAINT_SCHEMA"],["UNIQUE_CONSTRAINT_NAME","CONSTRAINT_NAME"]],"Referenzierter PK-/UNIQUE-Constraint");
+link("CHECK_CONSTRAINTS","TABLE_CONSTRAINTS",constraintNames,"Ausdruck eines CHECK-Constraints");
+link("PARAMETERS","ROUTINES",same("SPECIFIC_CATALOG","SPECIFIC_SCHEMA","SPECIFIC_NAME"),"Parameter einer Routine");
+
+// Der gesamte veränderliche UI-Zustand bleibt lokal in dieser Seite.
+const $=id=>document.getElementById(id);
+const viewport=$("viewport"),stage=$("stage"),edgeSvg=$("edges"),nodeLayer=$("nodes"),details=$("details");
+const state={topic:"core",query:"",selected:null,relation:null,local:false,scale:1,x:0,y:0,positions:new Map(),visible:new Set()};
+const WIDTH=296,HEIGHT=190,GAP_X=120,GAP_Y=88;
+const ns="http://www.w3.org/2000/svg";
+const joinFields=new Map(views.map(v=>[v.id,new Set()]));
+relations.forEach(r=>r.pairs.forEach(([a,b])=>{joinFields.get(r.from).add(a);joinFields.get(r.to).add(b)}));
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=escapeHtml;
+// Die Nachbarschaftsansicht ergänzt direkte Nachbarn aus anderen Themenbereichen.
+function visibleViews() {
+  const term=state.query.toLowerCase().trim();
+  if(term) return views.filter(v=>(state.topic==="all"||v.group===state.topic)&&[v.name,...v.fields.map(f=>f[0])].some(s=>s.toLowerCase().includes(term)));
+  if(state.local){
+    const ids=new Set([state.local]);
+    relations.filter(r=>r.from===state.local||r.to===state.local).forEach(r=>{ids.add(r.from);ids.add(r.to)});
+    return views.filter(v=>ids.has(v.id));
+  }
+  if(state.topic==="all")return views;
+  const ids=new Set(views.filter(v=>v.group===state.topic).map(v=>v.id));
+  // Für ein übersichtliches Startbild werden Nachbarn erst über den Nachbarschaftsknopf gezeigt.
+  return views.filter(v=>ids.has(v.id));
+}
+// Karten werden ohne Bibliothek angeordnet. In der Gesamtansicht erhält jeder Bereich einen Block.
+function layout(list) {
+  state.positions.clear();
+  if(state.topic==="all"&&!state.query&&!state.local){
+    groups.forEach(([group],g)=>views.filter(v=>v.group===group).forEach((v,i)=>{
+      state.positions.set(v.id,{x:(g%3)*1370+(i%3)*(WIDTH+GAP_X),y:Math.floor(g/3)*1170+Math.floor(i/3)*(HEIGHT+GAP_Y)});
+    }));
+  }else{
+    const cols=list.length<=4?2:3;
+    list.forEach((v,i)=>state.positions.set(v.id,{x:(i%cols)*(WIDTH+GAP_X),y:Math.floor(i/cols)*(HEIGHT+GAP_Y)}));
+  }
+}
+// Neuaufbau nur bei Filtern; Ziehen und Zoom aktualisieren lediglich Positionen und SVG-Pfade.
+function render(rearrange=true) {
+  const list=visibleViews();state.visible=new Set(list.map(v=>v.id));
+  if(rearrange)layout(list);
+  nodeLayer.innerHTML=list.map(v=>`<button type="button" class="node" data-id="${v.id}" aria-label="${esc(v.name)}: Details anzeigen" aria-pressed="false"><span class="node-head"><span class="node-meta">${v.schema} · ${v.kind}</span><span class="node-name">${v.id}</span></span><span class="node-cols">${v.fields.slice(0,3).map(f=>`<span class="node-row"><span class="${joinFields.get(v.id).has(f[0])?"join-col":""}">${esc(f[0])}</span><span>${esc(f[1])}</span></span>`).join("")}</span><span class="node-foot">${v.fields.length} ausgewählte Spalten · Details öffnen</span></button>`).join("");
+  list.forEach(v=>{const el=nodeLayer.querySelector(`[data-id="${v.id}"]`);const p=state.positions.get(v.id);el.style.left=p.x+"px";el.style.top=p.y+"px"});
+  $("empty").hidden=list.length>0;
+  drawEdges();highlight();
+  if(rearrange)requestAnimationFrame(fit);
+}
+// Mehrere Beziehungen zwischen denselben Ansichten erhalten getrennte, anklickbare Kurven.
+function drawEdges() {
+  edgeSvg.replaceChildren();
+  const showing=relations.filter(r=>state.visible.has(r.from)&&state.visible.has(r.to));
+  const pairGroups=new Map();
+  showing.forEach(r=>{const key=[r.from,r.to].sort().join("|");if(!pairGroups.has(key))pairGroups.set(key,[]);pairGroups.get(key).push(r)});
+  for(const r of showing){
+    const a=state.positions.get(r.from),b=state.positions.get(r.to);
+    const aHeight=nodeLayer.querySelector(`[data-id="${r.from}"]`).offsetHeight;
+    const bHeight=nodeLayer.querySelector(`[data-id="${r.to}"]`).offsetHeight;
+    const peers=pairGroups.get([r.from,r.to].sort().join("|"));
+    const offset=(peers.indexOf(r)-(peers.length-1)/2)*28;
+    let ax,ay,bx,by,d;
+    if(Math.abs(b.x-a.x)>WIDTH/2){
+      const direction=b.x>a.x?1:-1;ax=a.x+(direction>0?WIDTH:0);bx=b.x+(direction>0?0:WIDTH);ay=a.y+aHeight/2+offset;by=b.y+bHeight/2+offset;
+      const bend=Math.max(65,Math.abs(bx-ax)*.45);d=`M ${ax} ${ay} C ${ax+direction*bend} ${ay}, ${bx-direction*bend} ${by}, ${bx} ${by}`;
+    }else{
+      const direction=b.y>a.y?1:-1;ax=a.x+WIDTH/2+offset;bx=b.x+WIDTH/2+offset;ay=a.y+(direction>0?aHeight:0);by=b.y+(direction>0?0:bHeight);
+      const bend=Math.max(55,Math.abs(by-ay)*.5);d=`M ${ax} ${ay} C ${ax} ${ay+direction*bend}, ${bx} ${by-direction*bend}, ${bx} ${by}`;
+    }
+    const g=document.createElementNS(ns,"g");g.setAttribute("class","edge"+(r.subtype?" subtype":""));g.dataset.relation=r.id;
+    const title=document.createElementNS(ns,"title");title.textContent=r.label;g.append(title);
+    for(const cls of ["line","hit"]){const path=document.createElementNS(ns,"path");path.setAttribute("d",d);path.setAttribute("class",cls);g.append(path)}
+    if(state.relation===r.id){const text=document.createElementNS(ns,"text");text.setAttribute("x",(ax+bx)/2);text.setAttribute("y",(ay+by)/2-9);text.setAttribute("text-anchor","middle");text.textContent=r.pairs.length>1?"mehrteilige Verknüpfung":r.pairs[0][0];g.append(text)}
+    g.addEventListener("click",()=>showRelation(r.id));edgeSvg.append(g);
+  }
+  $("counts").textContent=`${state.visible.size} / ${views.length} Ansichten · ${showing.length} Beziehungen`;
+  highlight();
+}
+// Auswahl hebt nur direkte Nachbarn hervor; ausgeblendete Bereiche bleiben unverändert.
+function highlight() {
+  const selectedRelation=state.relation===null?null:relations[state.relation];
+  const neighbors=new Set();
+  if(state.selected)relations.filter(r=>r.from===state.selected||r.to===state.selected).forEach(r=>{neighbors.add(r.from);neighbors.add(r.to)});
+  nodeLayer.querySelectorAll(".node").forEach(el=>{
+    const id=el.dataset.id,isSelected=state.selected===id,active=selectedRelation?(selectedRelation.from===id||selectedRelation.to===id):neighbors.has(id);
+    el.classList.toggle("selected",isSelected);el.setAttribute("aria-pressed",String(isSelected));el.classList.toggle("neighbor",!isSelected&&active);el.classList.toggle("dim",Boolean(state.selected||selectedRelation)&&!active&&!isSelected);
+  });
+  edgeSvg.querySelectorAll(".edge").forEach(el=>{
+    const r=relations[Number(el.dataset.relation)],active=selectedRelation?r.id===selectedRelation.id:r.from===state.selected||r.to===state.selected;
+    el.classList.toggle("active",active);el.classList.toggle("dim",Boolean(state.selected||selectedRelation)&&!active);
+  });
+}
+// Gemeinsame Erläuterungen grenzen das Lernmodell von realen FK-Constraints ab.
+function docsBlock() {
+  return `<details><summary>Modell, Grenzen & Quellen</summary><p>61 ausgewählte Ansichten mit relevanten Spalten. Dies ist ein Lernmodell und keine vollständige Abbildung aller SQL-Server-Systemobjekte.</p><p>Linien beschreiben logische JOIN-Möglichkeiten. Sie sind keine zugesicherten Fremdschlüssel; Kardinalitäten werden bewusst nicht pauschal behauptet. Gestrichelte Linien kennzeichnen abgeleitete Sichten beziehungsweise Teilmengen.</p><p>Objekt-, Spalten- und Index-IDs gelten innerhalb der jeweiligen Datenbank bzw. des übergeordneten Objekts. Zwischen verschiedenen Datenbanken sind sie nicht ohne zusätzlichen Datenbankkontext verknüpfbar.</p><p>Die Beispiele zeigen passende Zeilen per INNER JOIN. Fehlende Zuordnungen bleiben damit unsichtbar; bei Bedarf fachlich passend LEFT JOIN verwenden. Die Seite führt kein SQL aus.</p><p>Sichtbarkeit und verfügbare Spalten hängen von SQL-Server-Version, Plattform und Berechtigungen ab. INFORMATION_SCHEMA bildet nur einen Teil der Metadaten ab. DMVs liefern veränderliche Momentaufnahmen und können weitere Berechtigungen erfordern.</p><ul><li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/catalog-views-transact-sql" target="_blank" rel="noopener noreferrer">Microsoft: Catalog Views</a></li><li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/system-dynamic-management-views" target="_blank" rel="noopener noreferrer">Microsoft: Dynamic Management Views</a></li><li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-information-schema-views/system-information-schema-views-transact-sql" target="_blank" rel="noopener noreferrer">Microsoft: INFORMATION_SCHEMA</a></li><li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/querying-the-sql-server-system-catalog-faq" target="_blank" rel="noopener noreferrer">Microsoft: Systemkatalog abfragen</a></li></ul></details>`;
+}
+// Ohne Auswahl erklärt die Seitenleiste den Einstieg und die beiden Linienarten.
+function welcome() {
+  details.innerHTML=`<div class="eyebrow">Erkunden</div><h2>Von der Ansicht zum JOIN</h2><p>Wähle eine Karte oder Verbindung. Hier erscheinen Spalten, Verknüpfungen und das passende SQL-Beispiel.</p><ol class="welcome-steps"><li><strong>Themenbereich wählen</strong><br>Mit „Objekte & Spalten“ beginnen oder alle 61 Ansichten anzeigen.</li><li><strong>Ansicht anklicken</strong><br>Direkte Nachbarn werden hervorgehoben. „Direkte Nachbarn“ zeigt auch Beziehungen zu anderen Bereichen.</li><li><strong>Beziehung öffnen</strong><br>Die JOIN-Bedingung zeigt alle nötigen Spalten und Sonderbedingungen.</li></ol><div class="legend"><span>Logischer JOIN</span><span class="subtype">Teilmenge / abgeleitete Sicht</span></div><div class="notice">Blau markierte Spalten werden für mindestens eine der modellierten Verknüpfungen verwendet. Das ist keine Kennzeichnung echter Primär- oder Fremdschlüssel.</div>${docsBlock()}`;
+}
+// SQL wird ausschließlich als Text erzeugt; kein Beispiel verbindet sich mit einem Server.
+function sqlFor(r) {
+  if(r.sql)return r.sql;
+  return `-- ${r.label}\nSELECT a.*, b.*\nFROM ${byId.get(r.from).name} AS a\nINNER JOIN ${byId.get(r.to).name} AS b\n    ON ${r.pairs.map(([a,b])=>`a.${a} = b.${b}`).join("\n   AND ")}${r.where?"\nWHERE "+r.where:""};`;
+}
+// SQL bleibt escaped und wird dadurch auch mit Sonderzeichen ausschließlich als Text angezeigt.
+function sqlBlock(sql) {
+  return `<div class="sql-heading"><h3>SQL-Beispiel</h3><button type="button" id="copy-sql">SQL kopieren</button></div><pre id="sql-code" tabindex="0">${esc(sql)}</pre><div id="sql-status" role="status" aria-live="polite"></div>`;
+}
+// Kopieren funktioniert mit Clipboard-API sowie per Textauswahl bei lokalen file:-Seiten.
+function bindCopy() {
+  $("copy-sql").addEventListener("click",async()=>{
+    try{
+      if(!navigator.clipboard?.writeText)throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText($("sql-code").textContent);$("sql-status").textContent="SQL kopiert.";
+    }catch{
+      const range=document.createRange();range.selectNodeContents($("sql-code"));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+      $("sql-status").textContent="SQL markiert. Mit Strg+C kopieren.";
+    }
+  });
+}
+// Eine Karte öffnet Spaltenerklärungen, sämtliche Nachbarn und ein einfaches SELECT.
+function showView(id) {
+  const v=byId.get(id);if(!v)return;state.selected=id;state.relation=null;
+  const connected=relations.filter(r=>r.from===id||r.to===id);
+  details.innerHTML=`<div class="detail-top"><span class="pill">${v.kind}</span><button class="close" id="close-details" type="button" aria-label="Auswahl aufheben">×</button></div><h2>${esc(v.id)}</h2><div class="full-name">${esc(v.name)}</div><p style="margin-top:12px">${esc(v.description)}</p><button id="neighbors" type="button">Direkte Nachbarn (${new Set(connected.flatMap(r=>[r.from,r.to])).size-1})</button>${v.note?`<div class="notice">${esc(v.note)}</div>`:""}<h3>Ausgewählte Spalten</h3><table><thead><tr><th>Spalte</th><th>Datentyp</th></tr></thead><tbody>${v.fields.map(f=>`<tr><td class="${joinFields.get(id).has(f[0])?"join-col":""}" title="${esc(f[2])}">${esc(f[0])}<div style="font:11px/1.5 'Segoe UI',sans-serif;color:var(--muted);font-weight:400;margin-top:3px">${esc(f[2])}</div></td><td>${esc(f[1])}</td></tr>`).join("")}</tbody></table><h3>Logische Beziehungen (${connected.length})</h3><div class="relation-list">${connected.map(r=>`<button type="button" class="relation-button" data-link="${r.id}"><strong>${esc(byId.get(r.from===id?r.to:r.from).name)}</strong><small>${esc(r.label)}</small></button>`).join("")}</div>${sqlBlock(`-- Ausgewählte Spalten der Ansicht\nSELECT ${v.fields.map(f=>f[0]).join(",\n       ")}\nFROM ${v.name};`)}<p style="margin-top:12px"><a href="${v.url}" target="_blank" rel="noopener noreferrer">Diese Ansicht bei Microsoft Learn ↗</a></p>${docsBlock()}`;
+  $("close-details").addEventListener("click",clearSelection);
+  $("neighbors").addEventListener("click",()=>{state.local=id;state.query="";$("search").value="";render()});
+  details.querySelectorAll("[data-link]").forEach(el=>el.addEventListener("click",()=>showRelation(Number(el.dataset.link))));
+  bindCopy();highlight();drawEdges();details.scrollTop=0;
+}
+// Eine Verbindung zeigt beide Endpunkte, vollständige JOIN-Bedingungen und Sonderfälle.
+function showRelation(id) {
+  const r=relations[id];if(!r)return;state.relation=id;state.selected=null;
+  // Beziehungen aus einem anderen Bereich werden mit ihren beiden Endpunkten sichtbar gemacht.
+  if(!state.visible.has(r.from)||!state.visible.has(r.to)){
+    state.topic="all";state.query="";$("topic").value="all";$("search").value="";
+    state.local=r.from;render();
+  }
+  details.innerHTML=`<div class="detail-top"><span class="pill">${r.subtype?"Abgeleitete Sicht / Teilmenge":"Logische Verknüpfung"}</span><button class="close" id="close-details" type="button" aria-label="Auswahl aufheben">×</button></div><h2>${esc(r.label)}</h2><div class="relation-list"><button type="button" class="relation-button" id="from-view"><strong>${esc(byId.get(r.from).name)}</strong><small>Alias a · Ansicht öffnen</small></button><button type="button" class="relation-button" id="to-view"><strong>${esc(byId.get(r.to).name)}</strong><small>Alias b · Ansicht öffnen</small></button></div><h3>${r.sql?"Typabhängige Zuordnung":"Verknüpfungsspalten"}</h3><table><thead><tr><th>Ansicht a</th><th>Ansicht b</th></tr></thead><tbody>${r.pairs.map(([a,b])=>`<tr><td>${esc(a)}</td><td class="mono">${esc(b)}</td></tr>`).join("")}</tbody></table>${r.note?`<div class="notice">${esc(r.note)}</div>`:""}${r.where?`<p>Zusätzliche Bedingung: <code>${esc(r.where)}</code></p>`:""}${sqlBlock(sqlFor(r))}<p style="margin-top:14px">Die Zeilen des Beispiels sind passende Kombinationen aus beiden Ansichten. Das Ergebnis hängt von den sichtbaren Metadaten und dem aktuellen Datenbankkontext ab.</p>${docsBlock()}`;
+  $("close-details").addEventListener("click",clearSelection);$("from-view").addEventListener("click",()=>showView(r.from));$("to-view").addEventListener("click",()=>showView(r.to));bindCopy();drawEdges();highlight();details.scrollTop=0;
+}
+// Beim Verlassen einer Nachbarschaft wird der ausgewählte Themenbereich wiederhergestellt.
+function clearSelection() {
+  const wasLocal=state.local;state.selected=null;state.relation=null;state.local=false;welcome();if(wasLocal)render();else{drawEdges();highlight()}
+}
+// Zoom wird um den Mauszeiger verankert; die Umrechnung verhindert ein Wegspringen der Szene.
+function transform() {stage.style.transform=`translate(${state.x}px,${state.y}px) scale(${state.scale})`;$("zoom-level").textContent=Math.round(state.scale*100)+" %"}
+function zoom(factor,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2) {
+  const next=Math.min(2.2,Math.max(.08,state.scale*factor));const ratio=next/state.scale;
+  state.x=cx-(cx-state.x)*ratio;state.y=cy-(cy-state.y)*ratio;state.scale=next;transform();
+}
+// Der Begrenzungsrahmen umfasst alle sichtbaren Karten, auch nach manuellem Verschieben.
+function fit() {
+  const list=[...state.visible];if(!list.length){state.x=25;state.y=25;state.scale=1;transform();return}
+  const positions=list.map(id=>({...state.positions.get(id),height:nodeLayer.querySelector(`[data-id="${id}"]`).offsetHeight}));
+  const minX=Math.min(...positions.map(p=>p.x)),minY=Math.min(...positions.map(p=>p.y));
+  const width=Math.max(...positions.map(p=>p.x+WIDTH))-minX,height=Math.max(...positions.map(p=>p.y+p.height))-minY;
+  state.scale=Math.min(1.05,Math.max(.08,Math.min((viewport.clientWidth-70)/width,(viewport.clientHeight-70)/height)));
+  state.x=(viewport.clientWidth-width*state.scale)/2-minX*state.scale;state.y=(viewport.clientHeight-height*state.scale)/2-minY*state.scale;transform();
+}
+// Pointer Events vereinheitlichen Maus, Stift und Touch. Ein gezogener Knoten löst keinen Klick aus.
+let gesture=null,suppressClick=false;
+viewport.addEventListener("pointerdown",e=>{
+  if(e.button!==0||e.target.closest(".edge"))return;
+  const card=e.target.closest(".node");const position=card?state.positions.get(card.dataset.id):null;
+  gesture={pointer:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,card,id:card?.dataset.id,origin:position?{...position}:{x:state.x,y:state.y},moved:false};
+  viewport.setPointerCapture(e.pointerId);if(!card)viewport.classList.add("panning");
+});
+viewport.addEventListener("pointermove",e=>{
+  if(!gesture||gesture.pointer!==e.pointerId)return;
+  const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY;
+  if(Math.abs(dx)+Math.abs(dy)>5)gesture.moved=true;if(!gesture.moved)return;
+  if(gesture.card){const p={x:gesture.origin.x+dx/state.scale,y:gesture.origin.y+dy/state.scale};state.positions.set(gesture.id,p);gesture.card.style.left=p.x+"px";gesture.card.style.top=p.y+"px";drawEdges()}
+  else{state.x=gesture.origin.x+dx;state.y=gesture.origin.y+dy;transform()}
+});
+// Loslassen und Abbruch geben Pointer Capture frei; nur ein echter Klick wählt eine Karte aus.
+function endGesture(e) {
+  if(!gesture||gesture.pointer!==e.pointerId)return;
+  const ended=gesture;gesture=null;viewport.classList.remove("panning");
+  if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);
+  if(ended.moved){suppressClick=true;setTimeout(()=>{suppressClick=false},0)}
+  else if(e.type==="pointerup"&&ended.card){showView(ended.id)}
+}
+viewport.addEventListener("pointerup",endGesture);viewport.addEventListener("pointercancel",endGesture);
+// Native Klicks decken Tastaturbedienung ab; Pointer-Klicks werden bereits beim Loslassen behandelt.
+nodeLayer.addEventListener("click",e=>{const card=e.target.closest(".node");if(card&&!suppressClick&&e.detail===0)showView(card.dataset.id)});
+viewport.addEventListener("wheel",e=>{e.preventDefault();const rect=viewport.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top)},{passive:false});
+viewport.addEventListener("keydown",e=>{
+  if(e.target!==viewport)return;
+  const moves={ArrowLeft:[50,0],ArrowRight:[-50,0],ArrowUp:[0,50],ArrowDown:[0,-50]};
+  if(moves[e.key]){e.preventDefault();state.x+=moves[e.key][0];state.y+=moves[e.key][1];transform()}
+  else if(["+","=","-","0","Escape"].includes(e.key)){e.preventDefault();if(e.key==="0")fit();else if(e.key==="Escape")clearSelection();else zoom(e.key==="-"?1/1.2:1.2)}
+});
+// Filter setzen die Auswahl zurück; bei einer Suche wird bereichsübergreifend gesucht.
+$("topic").innerHTML=groups.map(([id,label])=>`<option value="${id}">${label}</option>`).join("")+`<option value="all">Alle Themenbereiche</option>`;
+$("topic").value=state.topic;
+$("topic").addEventListener("change",()=>{state.topic=$("topic").value;state.local=false;state.selected=null;state.relation=null;welcome();render()});
+$("search").addEventListener("input",()=>{state.query=$("search").value;if(state.query){state.topic="all";$("topic").value="all"}state.selected=null;state.relation=null;state.local=false;welcome();render()});
+$("clear-search").addEventListener("click",()=>{$("search").value="";state.query="";state.local=false;render();$("search").focus()});
+$("fit").addEventListener("click",fit);$("reset").addEventListener("click",()=>render());
+$("zoom-in").addEventListener("click",()=>zoom(1.2));$("zoom-out").addEventListener("click",()=>zoom(1/1.2));$("actual-size").addEventListener("click",()=>zoom(1/state.scale));
+// Theme-Speicherung ist optional, da einige Browser localStorage für lokale Dateien sperren.
+function setTheme(dark) {document.documentElement.dataset.theme=dark?"dark":"light";$("theme").textContent=dark?"Helles Design":"Dunkles Design";$("theme").setAttribute("aria-pressed",String(dark))}
+let savedTheme=null;try{savedTheme=localStorage.getItem("sql-catalog-theme")}catch{}
+setTheme(savedTheme?savedTheme==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches);
+$("theme").addEventListener("click",()=>{const dark=document.documentElement.dataset.theme!=="dark";setTheme(dark);try{localStorage.setItem("sql-catalog-theme",dark?"dark":"light")}catch{}});
+// Die Diagrammhöhe passt sich auch bei umgebrochener Werkzeugleiste dem Fenster an.
+const resizeObserver=new ResizeObserver(()=>{document.documentElement.style.setProperty("--header-height",document.querySelector("header").offsetHeight+"px");requestAnimationFrame(fit)});
+resizeObserver.observe(document.querySelector("header"));resizeObserver.observe(viewport);
+welcome();render();
+</script>
+</body>
+</html>
