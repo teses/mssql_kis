@@ -1,9 +1,29 @@
 
 # MSSQL
 
-- Installation von MS SQL Express
-  - Einrichtung mit SQL Server Configuration Manager
-- Installation SQL Server Management Studio (SSMS)
-  - Mixed Mode Einstellen 
-  - sa user einstellen
-- Testdatenbank importieren
+- Testdatenbank zum lernen von MSSQL
+- Die TEstdatenbank ist eine Krankenhaus Datenbank
+- Alle Daten sind fiktiv und generiert
+
+## Themenübersicht
+
+- 00 – Datenbanktheorie
+- 01 – WHERE
+- 02 – Sortierung (ORDER BY)
+- 03 – Stringformatierung
+- 04 – Datumsfunktionen
+- 05 – CASE-Bedingungen
+- 06 – Paginierung
+- 07 – Aggregationen
+- 08 – JOINs
+- 09 – Subselects
+- 10 – Views
+- 11 – CREATE
+- 12 – UPDATE und INSERT
+- 13 – Window Functions
+- 14 – Reguläre Ausdrücke (Regex)
+- 15 – Informationsmanagement
+- 16 – Stored Procedures
+- 17 – Trigger
+- 18 – Transaktionen
+
